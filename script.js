@@ -1,4 +1,5 @@
 let numberInput = document.getElementById("number-input");
+let periodInput = document.getElementById("period-input")
 let table = document.getElementById("table");
 let graph = document.getElementById("graph");
 
@@ -7,6 +8,8 @@ let errorMessage = ""
 let points = []
 
 numberInput.addEventListener("input",updateTable);
+
+periodInput.addEventListener("input",updateGraph)
 
 document.addEventListener('input', (event) => {
   if (event.target.matches('.cell')) {
@@ -25,6 +28,9 @@ document.addEventListener('input', (event) => {
     updateCode();
   }
 });
+
+
+
 
 function updateTable(){
 
@@ -111,7 +117,11 @@ function checkErrors(){
     }
 
     if(maxXandY()[1]>3.3){
-        errorMessage += "Voltage can not be greater than 3.3"
+        errorMessage += "Voltage can not be greater than 3.3\n"
+    }
+
+    if(maxXandY()[0] != periodInput.value){
+        errorMessage += "Your graph HAS to end at your specified period time\n"
     }
 
     document.getElementById("error-message").innerText = errorMessage
@@ -123,8 +133,8 @@ function updateGraph(){
 
     bounds = maxXandY();
 
-    bounds[0] = graph.width/bounds[0]
-    bounds[1] = graph.height/bounds[1]
+    bounds[0] = graph.width/periodInput.value
+    bounds[1] = graph.height/3.3
 
     for(let i=0;i<numberInput.value-1;i++){
         if(points[i][0]!=null && points[i][1]!=null&& points[i+1][0]!=null && points[i+1][1] !=null){
@@ -154,8 +164,8 @@ let whileLoops = ""
 for(let i =1 ; i<numberInput.value ; i++){
 if(points[i] [0]-points[i-1][0] > 0){
 whileLoops += `
-    while(millis() - init < ${points[i][0]}){
-        dacWrite(25, (255/3.3)*(${(points[i][1]-points[i-1][1])/(points[i][0]-points[i-1][0])}*((millis() - init) - ${points[i-1][0]})+${points[i-1][1]}));
+    while(millis() - initTime < ${points[i][0]}){
+        dacWrite(25, (255/3.3)*(${(points[i][1]-points[i-1][1])/(points[i][0]-points[i-1][0])}*((millis() - initTime) - ${points[i-1][0]})+${points[i-1][1]}));
     };
 `
 
@@ -178,7 +188,7 @@ code += `
 // Adjust the driver (SSD1306) and resolution (128X64) for your specific display [3, 11].
 U8G2_SSD1306_128X64_NONAME_F_4W_HW_SPI u8g2(U8G2_R0, /* cs=*/ 5, /* dc=*/ 2, /* reset=*/ 4);
 
-/
+//
 int pulseWidth=4;
 
 void setup() {
