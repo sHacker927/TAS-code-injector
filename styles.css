@@ -1,0 +1,11 @@
+input[type="text"] {
+
+  min-width: 50px;
+  max-width: 50px;
+}
+
+
+.preserve-tabs {
+  white-space: pre-wrap; /* Preserves tabs & newlines while allowing text to wrap */
+  tab-size: 4;           /* Sets tab width to 4 spaces (default is 8) */
+}
