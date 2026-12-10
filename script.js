@@ -1,5 +1,4 @@
 let numberInput = document.getElementById("number-input");
-let periodInput = document.getElementById("period-input")
 let table = document.getElementById("table");
 let graph = document.getElementById("graph");
 
@@ -9,7 +8,6 @@ let points = []
 
 numberInput.addEventListener("input",updateTable);
 
-periodInput.addEventListener("input",updateGraph)
 
 document.addEventListener('input', (event) => {
   if (event.target.matches('.cell')) {
@@ -107,24 +105,25 @@ function invalidPoints(){
 }
 
 function checkErrors(){
-    errorMessage = ""
+    errorMessage = "<p>"
     if(isFunction() == false){
-        errorMessage += "Not A Function!\n"
+        errorMessage += "Not A Function!<br>"
     }
 
     for(let i = 0; i<invalidPoints().length;i++){
-        errorMessage += `(Point ${invalidPoints()[i]+1}) is invalid \n`
+        errorMessage += `(Point ${invalidPoints()[i]+1}) is invalid <br>`
     }
 
-    if(maxXandY()[1]>3.3){
-        errorMessage += "Voltage can not be greater than 3.3\n"
+    if(maxXandY()[1]!=1){
+        errorMessage += "Max voltage HAS to equal V<sub>0</sub><br>"
     }
 
-    if(maxXandY()[0] != periodInput.value){
-        errorMessage += "Your graph HAS to end at your specified period time\n"
+    if(maxXandY()[0] != 1){
+        errorMessage += "Your graph domain HAS to end at T<br>"
     }
 
-    document.getElementById("error-message").innerText = errorMessage
+    errorMessage += "</p>"
+    document.getElementById("error-message").innerHTML = errorMessage
 }
 
 function updateGraph(){
@@ -133,23 +132,45 @@ function updateGraph(){
 
     bounds = maxXandY();
 
-    bounds[0] = graph.width/periodInput.value
-    bounds[1] = graph.height/3.3
+    let graph_ratio =.8
+
+    bounds[0] = graph_ratio*graph.width
+    bounds[1] = graph_ratio*graph.height
+
+    offset_X = (1-graph_ratio)*graph.width
+    offset_Y = -(1-graph_ratio)*graph.height
+
+    ctx.beginPath()
+    ctx.strokeStyle = "#000000"
+    ctx.lineWidth = 2;    
+    ctx.moveTo((1-graph_ratio)*graph.width, 0);
+    ctx.lineTo((1-graph_ratio)*graph.width,graph.height);
+
+    ctx.moveTo(0, (graph_ratio)*graph.height);
+    ctx.lineTo(graph.width,graph_ratio*graph.height);
+
+    ctx.font = '15px Arial';
+    ctx.fillText("V\u2080", .5*graph.width*(1-graph_ratio), .5*graph.height*(1-graph_ratio));
+    ctx.fillText("T", .5*graph.width*(1+graph_ratio), graph.height*(graph_ratio+1)*.5);
+    ctx.stroke();
+
 
     for(let i=0;i<numberInput.value-1;i++){
         if(points[i][0]!=null && points[i][1]!=null&& points[i+1][0]!=null && points[i+1][1] !=null){
             ctx.beginPath()
             ctx.strokeStyle = "#0000ff"
             ctx.lineWidth = 5;    
-            ctx.moveTo(points[i][0] * bounds[0], graph.height - points[i][1] * bounds[1]);
-            ctx.lineTo(points[i+1][0] * bounds[0], graph.height - points[i+1][1] * bounds[1]);
+            ctx.moveTo(points[i][0] * bounds[0] + offset_X, graph.height - points[i][1] * bounds[1] + offset_Y);
+            ctx.lineTo(points[i+1][0] * bounds[0] + offset_X, graph.height - points[i+1][1] * bounds[1] + offset_Y);
             ctx.stroke();
         }
     }
+
+
 }
 
 function updateCode(){
-    if(errorMessage == ""){
+    if(errorMessage == "<p></p>"){
         document.getElementById("output-code").innerText = createCode();
     }else{
         document.getElementById("output-code").innerText = "";
@@ -164,8 +185,8 @@ let whileLoops = ""
 for(let i =1 ; i<numberInput.value ; i++){
 if(points[i] [0]-points[i-1][0] > 0){
 whileLoops += `
-    while(millis() - initTime < ${points[i][0]}){
-        dacWrite(25, (255/3.3)*(${(points[i][1]-points[i-1][1])/(points[i][0]-points[i-1][0])}*((millis() - initTime) - ${points[i-1][0]})+${points[i-1][1]}));
+    while(millis() - initTime < ${points[i][0]}*1000/hZ){
+        dacWrite(25, volts*(${(points[i][1]-points[i-1][1])/(points[i][0]-points[i-1][0])}*((millis() - initTime) - ${points[i-1][0]})+${points[i-1][1]}));
     };
 `
 
