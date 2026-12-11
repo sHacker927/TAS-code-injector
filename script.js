@@ -32,6 +32,7 @@ document.addEventListener('input', (event) => {
 
 function updateTable(){
 
+    points.splice(numberInput.value-1,-1)
     tableCode = ""
     for(let i =0;i<numberInput.value;i++){
         if(i>=points.length && !points[i]){
@@ -65,7 +66,9 @@ function updateTable(){
 
     </tbody>
     </table>`
+    checkErrors();
     updateGraph();
+    updateCode();
 
 }
 
@@ -86,6 +89,7 @@ function maxXandY(){
 
 function isFunction(){
     for(let i =0 ; i<numberInput.value-1 ; i++){
+        
         if(points[i+1][0]<points[i][0]){
             return false;
         }
@@ -96,7 +100,6 @@ function isFunction(){
 function invalidPoints(){
     invalid = []
     for(let i = 0; i<numberInput.value;i++){
-        console.log(points[i])
         if(points[i][0]==null || points[i][1] == null){
             invalid.push(i)
         }
