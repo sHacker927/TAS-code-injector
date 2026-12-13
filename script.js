@@ -55,7 +55,7 @@ function updateTable(){
     <thead>
         <tr>
         <th>Time (ms)</th>
-        <th>Voltage</th>
+        <th> Voltage/V<sub>0</sub></th>
         </tr>
     
     </thead>
