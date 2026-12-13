@@ -154,7 +154,7 @@ function updateGraph(){
     ctx.lineTo(graph.width,graph_ratio*graph.height);
 
     ctx.font = '15px Arial';
-    ctx.fillText("V\u2080", .5*graph.width*(1-graph_ratio), .5*graph.height*(1-graph_ratio));
+    ctx.fillText("V\\V\u2080", .25*graph.width*(1-graph_ratio), .5*graph.height*(1-graph_ratio));
     ctx.fillText("t\u2081", .5*graph.width*(1+graph_ratio), graph.height*(graph_ratio+1)*.5);
     ctx.stroke();
 
