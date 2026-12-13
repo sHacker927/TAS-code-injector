@@ -1,4 +1,5 @@
 let numberInput = document.getElementById("number-input");
+let pulseInput = document.getElementById("pulse-input");
 let table = document.getElementById("table");
 let graph = document.getElementById("graph");
 
@@ -7,7 +8,7 @@ let errorMessage = ""
 let points = []
 
 numberInput.addEventListener("input",updateTable);
-
+pulseInput.addEventListener("input",updateTable);
 
 document.addEventListener('input', (event) => {
   if (event.target.matches('.cell')) {
@@ -121,8 +122,8 @@ function checkErrors(){
         errorMessage += "Max voltage HAS to equal V<sub>0</sub><br>"
     }
 
-    if(maxXandY()[0] != 1){
-        errorMessage += "Your graph domain HAS to end at T<br>"
+    if(maxXandY()[0] != pulseInput.value){
+        errorMessage += "Your graph domain HAS to end at t<sub>1</sub><br>"
     }
 
     errorMessage += "</p>"
@@ -137,7 +138,7 @@ function updateGraph(){
 
     let graph_ratio =.8
 
-    bounds[0] = graph_ratio*graph.width
+    bounds[0] = graph_ratio*graph.width/pulseInput.value
     bounds[1] = graph_ratio*graph.height
 
     offset_X = (1-graph_ratio)*graph.width
@@ -154,7 +155,7 @@ function updateGraph(){
 
     ctx.font = '15px Arial';
     ctx.fillText("V\u2080", .5*graph.width*(1-graph_ratio), .5*graph.height*(1-graph_ratio));
-    ctx.fillText("T", .5*graph.width*(1+graph_ratio), graph.height*(graph_ratio+1)*.5);
+    ctx.fillText("t\u2081", .5*graph.width*(1+graph_ratio), graph.height*(graph_ratio+1)*.5);
     ctx.stroke();
 
 
@@ -188,12 +189,16 @@ let whileLoops = ""
 for(let i =1 ; i<numberInput.value ; i++){
 if(points[i] [0]-points[i-1][0] > 0){
 whileLoops += `
-    while(millis() - initTime < ${points[i][0]}*1000/hZ){
+    while(millis() - initTime < ${points[i][0]}){
         dacWrite(25, volts*(${(points[i][1]-points[i-1][1])/(points[i][0]-points[i-1][0])}*((millis() - initTime) - ${points[i-1][0]})+${points[i-1][1]}));
     };
 `
 
 }
+whileLoops +=`
+dacWrite(25,0);
+while(millis() - initTime < 1000/hZ){};
+`
 }
 code += `
 /*
@@ -213,7 +218,7 @@ code += `
 U8G2_SSD1306_128X64_NONAME_F_4W_HW_SPI u8g2(U8G2_R0, /* cs=*/ 5, /* dc=*/ 2, /* reset=*/ 4);
 
 //
-int pulseWidth=4;
+int pulseWidth=${pulseInput.value};
 
 void setup() {
   //u8g2 is the name of the screen
@@ -237,7 +242,7 @@ void setup() {
   pinMode(25, OUTPUT);
 
 }
-int hZ=60;
+int hZ=1000/(2*pulseWidth);
 //voltage is adjustable on a scale from 0-255, 255 is 3.3V, 0 is 0V, 127 is 1.65V
 int volts=127;
 //for the screen, it is wise to not update it too often as it is a demanding task and can cause issues
@@ -256,9 +261,9 @@ void loop() {
     //decreases the voltage
     if(volts<255){volts+=digitalRead(33);};
     //increases the frequency
-    hZ-=digitalRead(26);
+    if(hZ > 0){hZ-=digitalRead(26);};
     //decreases the frequency
-    hZ+=digitalRead(12);
+    if(hZ < 1000/pulseWidth){hZ+=digitalRead(12);};
 
 
 
