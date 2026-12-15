@@ -33,6 +33,8 @@ document.addEventListener('input', (event) => {
 
 function updateTable(){
 
+    pulseInput.value = Math.round(pulseInput.value);
+
     points.splice(numberInput.value-1,-1)
     tableCode = ""
     for(let i =0;i<numberInput.value;i++){
@@ -132,7 +134,9 @@ function checkErrors(){
 
 function updateGraph(){
     var ctx = graph.getContext("2d");
+    var ctx2 = graph2.getContext("2d");
     ctx.clearRect(0, 0, graph.width, graph.height);
+    ctx2.clearRect(0, 0, graph.width, graph.height);
 
     bounds = maxXandY();
 
@@ -144,6 +148,32 @@ function updateGraph(){
     offset_X = (1-graph_ratio)*graph.width
     offset_Y = -(1-graph_ratio)*graph.height
 
+    //draws grid lines
+    for(let i =0; i<5; i++){
+        ctx.beginPath();
+        ctx.strokeStyle = "#" + "77"*3
+        ctx.lineWidth=1
+        ctx.moveTo((1-graph_ratio)*graph.width + i*graph_ratio*graph.width/5, 0);
+        ctx.lineTo((1-graph_ratio)*graph.width + i*graph_ratio*graph.width/5,graph_ratio*graph.height);
+
+        ctx.moveTo((1-graph_ratio)*graph.width,i*graph_ratio*graph.height/5);
+        ctx.lineTo(graph.width,i*graph_ratio*graph.height/5);
+        ctx.stroke()
+
+        ctx2.beginPath();
+        ctx2.strokeStyle = "#" + "77"*3
+        ctx2.lineWidth=1
+        ctx2.moveTo((1-graph_ratio)*graph.width + i*graph_ratio*graph.width/5, 0);
+        ctx2.lineTo((1-graph_ratio)*graph.width + i*graph_ratio*graph.width/5,graph_ratio*graph.height);
+
+        ctx2.moveTo((1-graph_ratio)*graph.width,i*graph_ratio*graph.height/5);
+        ctx2.lineTo(graph.width,i*graph_ratio*graph.height/5);
+        ctx2.stroke()
+
+    }
+
+
+    //draws axis
     ctx.beginPath()
     ctx.strokeStyle = "#000000"
     ctx.lineWidth = 2;    
@@ -154,9 +184,23 @@ function updateGraph(){
     ctx.lineTo(graph.width,graph_ratio*graph.height);
 
     ctx.font = '15px Arial';
-    ctx.fillText("V\\V\u2080", .25*graph.width*(1-graph_ratio), .5*graph.height*(1-graph_ratio));
+    ctx.fillText("V/ V\u2080", .25*graph.width*(1-graph_ratio), .5*graph.height*(1-graph_ratio));
     ctx.fillText("t\u2081", .5*graph.width*(1+graph_ratio), graph.height*(graph_ratio+1)*.5);
     ctx.stroke();
+
+    ctx2.beginPath()
+    ctx2.strokeStyle = "#000000"
+    ctx2.lineWidth = 2;    
+    ctx2.moveTo((1-graph_ratio)*graph.width, 0);
+    ctx2.lineTo((1-graph_ratio)*graph.width,graph.height);
+
+    ctx2.moveTo(0, (graph_ratio)*graph.height);
+    ctx2.lineTo(graph.width,graph_ratio*graph.height);
+
+    ctx2.font = '15px Arial';
+    ctx2.fillText("V/ V\u2080", .25*graph.width*(1-graph_ratio), .5*graph.height*(1-graph_ratio));
+    ctx2.fillText("t\u2081", .5*graph.width*(1+graph_ratio), graph.height*(graph_ratio+1)*.5);
+    ctx2.stroke();
 
 
     for(let i=0;i<numberInput.value-1;i++){
@@ -169,6 +213,22 @@ function updateGraph(){
             ctx.stroke();
         }
     }
+
+    for(let i=0;i<numberInput.value-1;i++){
+        for(let j = points[i][0]; j< points [i+1][0]; j++){
+            let yVal = (points[i+1][1]-points[i][1])/(points[i+1][0]-points[i][0])*(j - points[i][0])+points[i][1];
+
+            ctx2.beginPath()
+            ctx2.strokeStyle = "#0000ff"
+            ctx2.lineWidth = 5;    
+            ctx2.moveTo(graph_ratio*graph.width*j/pulseInput.value + (1-graph_ratio)*graph.width, (1-yVal)*graph_ratio*graph.height);
+            ctx2.lineTo(graph_ratio*graph.width*(j+1)/pulseInput.value + (1-graph_ratio)*graph.width, (1-yVal)*graph_ratio*graph.height);
+            ctx2.stroke();
+
+        }
+    }
+    
+
 
 
 }
