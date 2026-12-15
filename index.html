@@ -8,13 +8,38 @@
 <body>
 <label>Amount of points:</label>
 <input type="text" id="number-input" name="number" placeholder=""><p></p>
-<label>t<sub>1</sub> (pulse width)</label>
+<label>t<sub>1</sub> (ms, pulse width)</label>
 <input type="text" id="pulse-input" name="pulse" placeholder=""><p></p>
 
-<p>Express your voltages in terms of V<sub>0</sub> because it is an adjustable parameter</p>
 
 
-<p></p>
+
+<p>This web interface produces a C++ code for an Arduino-compatible
+
+device that outputs a periodic signal, denote the period with <i>T</i>. Within
+
+each period, by construction, the signal has one non-null portion, whose length
+
+is denoted with <i>t</i><sub>1</sub>, and one null portion of length <i>t</i><sub>0</sub>=<i>T</i>-<i>t</i><sub>1</sub>.
+</p>
+
+<p>The shape of the non-null portion is given by a continuous
+
+curve consisting of straight lines that connect user-specified points. The horizontal
+
+coordinate of each point is time in msec, the vertical coordinate is a number between
+
+0 and 1. The actual output of the device is determined by multiplying the user-specified
+
+vertical coordinate by the parameter <i>V</i><sub>0</sub>. Note the time
+
+resolution of the device is 1 <span>ms</span>, and so the use
+
+input is rounded accordingly. For the same reason, smooth lines are approximated
+
+as staircase-like profiles. These notions are illustrated in the Scheme below:</p>
+
+
 <div id="table">
     <table>
     <caption>Points</caption>
@@ -27,6 +52,9 @@
     </table>
 </div>
 <canvas id="graph" style="width: 50%; aspect-ratio:16/9; border:1px solid #000000;"></canvas>
+
+<canvas id="graph2" style="width: 50%; aspect-ratio:16/9; border:1px solid #000000;"></canvas>
+
 
 <div id ="error-message"><p></p></div>
 
