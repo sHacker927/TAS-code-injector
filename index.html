@@ -6,14 +6,6 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<label>Amount of points:</label>
-<input type="text" id="number-input" name="number" placeholder=""><p></p>
-<label>t<sub>1</sub> (ms, pulse width)</label>
-<input type="text" id="pulse-input" name="pulse" placeholder=""><p></p>
-
-
-
-
 <p>This web interface produces a C++ code for an Arduino-compatible
 
 device that outputs a periodic signal, denote the period with <i>T</i>. Within
@@ -31,13 +23,26 @@ coordinate of each point is time in msec, the vertical coordinate is a number be
 
 0 and 1. The actual output of the device is determined by multiplying the user-specified
 
-vertical coordinate by the parameter <i>V</i><sub>0</sub>. Note the time
+vertical coordinate by the parameter <i>V</i><sub>0</sub>. The buttons on the device control <i>V</i><sub>0</sub> and <i>t</i><sub>0</sub </p>
 
-resolution of the device is 1 <span>ms</span>, and so the use
+
+
+<p>Note the time
+
+resolution of the device is 1 <span>ms</span>, and so the user
 
 input is rounded accordingly. For the same reason, smooth lines are approximated
 
-as staircase-like profiles. These notions are illustrated in the Scheme below:</p>
+as staircase-like profiles. By design, the first and last point lie on the horizontal axis.</p>
+
+
+<label>Amount of points:</label>
+<input type="text" id="number-input" name="number" placeholder=""><p></p>
+<label>t<sub>1</sub> (ms, pulse width)</label>
+<input type="text" id="pulse-input" name="pulse" placeholder=""><p></p>
+
+
+
 
 
 <div id="table">
@@ -51,8 +56,12 @@ as staircase-like profiles. These notions are illustrated in the Scheme below:</
     </thead>
     </table>
 </div>
+
+<h3>User-Specified Signal</h3>
+
 <canvas id="graph" style="width: 50%; aspect-ratio:16/9; border:1px solid #000000;"></canvas>
 
+<h3>Actual Signal</h3>
 <canvas id="graph2" style="width: 50%; aspect-ratio:16/9; border:1px solid #000000;"></canvas>
 
 
