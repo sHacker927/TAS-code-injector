@@ -271,7 +271,7 @@ function updateGraph(){
             ctx2.moveTo(graph_ratio*graph.width*j/pulseInput.value + offset_X, (1-yVal)*graph_ratio*graph.height + offset_Y);
             ctx2.lineTo(graph_ratio*graph.width*(j+1)/pulseInput.value + offset_X, (1-yVal)*graph_ratio*graph.height + offset_Y);
 
-            console.log(yVal2)
+
             if(j>0){
                 
                 ctx2.moveTo(graph_ratio*graph.width*(j)/pulseInput.value + offset_X, (1-yVal)*graph_ratio*graph.height + offset_Y);
@@ -282,8 +282,12 @@ function updateGraph(){
 
         }
     }
-    
-
+    ctx2.beginPath()
+    ctx2.strokeStyle = "#0000ff"
+    ctx2.lineWidth = 5; 
+    ctx2.moveTo(graph.width-offset_X, (1-yVal2)*graph_ratio*graph.height + offset_Y);
+    ctx2.lineTo(graph.width-offset_X, (1)*graph_ratio*graph.height + offset_Y);
+    ctx2.stroke()
 
 
 }
