@@ -36,16 +36,24 @@ function updateTable(){
     pulseInput.value = Math.round(pulseInput.value);
 
     points.splice(numberInput.value-1,-1)
+
     tableCode = ""
     for(let i =0;i<numberInput.value;i++){
         if(i>=points.length && !points[i]){
             points.push([null,null]);
         }
-        points[0][0]=0;
+        points[0]=[0,0];
+
+        if(i == numberInput.value - 1){
+            points[i][0] = pulseInput.value;
+            points[i][1] = 0;
+        }
+
+        placeHolder = " "
         tableCode += `
                     <tr>
-                        <td><input type="text" class="cell" id="${i}-0" placeholder="${points[i][0]}"></td>
-                        <td><input type="text" class="cell" id="${i}-1" placeholder="${points[i][1]}"></td>
+                        <td><input type="text" class="cell" id="${i}-0" placeholder="${points[i][0] == null ? placeHolder : points[i][0]}"></td>
+                        <td><input type="text" class="cell" id="${i}-1" placeholder="${points[i][1] == null ? placeHolder : points[i][1]}"></td>
                     <tr>`;
 
     }
@@ -131,6 +139,13 @@ function checkErrors(){
     errorMessage += "</p>"
     document.getElementById("error-message").innerHTML = errorMessage
 }
+function textWidth(text, ctx){
+    return ctx.measureText(text).width
+}
+function textHeight(text,ctx){
+    let metrics = ctx.measureText(text)
+    return metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
+}
 
 function updateGraph(){
     var ctx = graph.getContext("2d");
@@ -140,90 +155,130 @@ function updateGraph(){
 
     bounds = maxXandY();
 
-    let graph_ratio =.8
+    let graph_ratio =.6
 
     bounds[0] = graph_ratio*graph.width/pulseInput.value
     bounds[1] = graph_ratio*graph.height
 
-    offset_X = (1-graph_ratio)*graph.width
-    offset_Y = -(1-graph_ratio)*graph.height
+    offset_X = .5*(1-graph_ratio)*graph.width
+    offset_Y = .5*(1-graph_ratio)*graph.height
 
     //draws grid lines
     for(let i =0; i<5; i++){
         ctx.beginPath();
         ctx.strokeStyle = "#" + "77"*3
         ctx.lineWidth=1
-        ctx.moveTo((1-graph_ratio)*graph.width + i*graph_ratio*graph.width/5, 0);
-        ctx.lineTo((1-graph_ratio)*graph.width + i*graph_ratio*graph.width/5,graph_ratio*graph.height);
+        ctx.moveTo(offset_X + i*graph_ratio*graph.width/5, offset_Y);
+        ctx.lineTo(offset_X + i*graph_ratio*graph.width/5,graph.height - offset_Y);
 
-        ctx.moveTo((1-graph_ratio)*graph.width,i*graph_ratio*graph.height/5);
-        ctx.lineTo(graph.width,i*graph_ratio*graph.height/5);
+        ctx.moveTo(offset_X,i*graph_ratio*graph.height/5 + offset_Y);
+        ctx.lineTo(graph.width - offset_X,i*graph_ratio*graph.height/5 + offset_Y);
         ctx.stroke()
 
         ctx2.beginPath();
         ctx2.strokeStyle = "#" + "77"*3
         ctx2.lineWidth=1
-        ctx2.moveTo((1-graph_ratio)*graph.width + i*graph_ratio*graph.width/5, 0);
-        ctx2.lineTo((1-graph_ratio)*graph.width + i*graph_ratio*graph.width/5,graph_ratio*graph.height);
+        ctx2.moveTo(offset_X + i*graph_ratio*graph.width/5, offset_Y);
+        ctx2.lineTo(offset_X + i*graph_ratio*graph.width/5,-offset_Y+graph.height);
 
-        ctx2.moveTo((1-graph_ratio)*graph.width,i*graph_ratio*graph.height/5);
-        ctx2.lineTo(graph.width,i*graph_ratio*graph.height/5);
+        ctx2.moveTo(offset_X,i*graph_ratio*graph.height/5 + offset_Y);
+        ctx2.lineTo(graph.width - offset_X,i*graph_ratio*graph.height/5 + offset_Y);
         ctx2.stroke()
 
     }
 
 
-    //draws axis
+    //draws axis canvas 1
     ctx.beginPath()
     ctx.strokeStyle = "#000000"
     ctx.lineWidth = 2;    
-    ctx.moveTo((1-graph_ratio)*graph.width, 0);
-    ctx.lineTo((1-graph_ratio)*graph.width,graph.height);
+    ctx.moveTo(offset_X, offset_Y);
+    ctx.lineTo(offset_X,graph.height - offset_Y);
 
-    ctx.moveTo(0, (graph_ratio)*graph.height);
-    ctx.lineTo(graph.width,graph_ratio*graph.height);
+    ctx.moveTo(offset_X, - offset_Y + graph.height);
+    ctx.lineTo(graph.width - offset_X,-offset_Y + graph.height);
 
+    ctx.moveTo(offset_X, offset_Y);
+    ctx.lineTo(graph.width - offset_X,offset_Y);
+
+    ctx.moveTo(graph.width - offset_X, offset_Y);
+    ctx.lineTo(graph.width - offset_X,graph.height - offset_Y);
+
+    //draw text for canvas 1
     ctx.font = '15px Arial';
-    ctx.fillText("V/ V\u2080", .25*graph.width*(1-graph_ratio), .5*graph.height*(1-graph_ratio));
-    ctx.fillText("t\u2081", .5*graph.width*(1+graph_ratio), graph.height*(graph_ratio+1)*.5);
+    ctx.fillText("time", .5*graph.width - textWidth("time", ctx)/2, graph.height - offset_Y/2 + textHeight("time",ctx)/2);
+    ctx.fillText("V/ V\u2080", .5*offset_X - textWidth("V/ V\u2080", ctx)/2, .5*graph.height);
+
+
+    ctx.font = '12px Arial';
+    ctx.fillText("0", offset_X - 1.5*textWidth("0",ctx), graph.height - offset_Y + textHeight("0",ctx))
+    ctx.fillText("1", offset_X - 1.5*textWidth("1",ctx), offset_Y + textHeight("1",ctx)/2)
+    ctx.fillText("t\u2081", graph.width - offset_X - textWidth("t\u2081", ctx)/2, graph.height - offset_Y + 1.5*textHeight("t\u2081",ctx));
     ctx.stroke();
 
+    //draw axis for canvas 2 
     ctx2.beginPath()
     ctx2.strokeStyle = "#000000"
     ctx2.lineWidth = 2;    
-    ctx2.moveTo((1-graph_ratio)*graph.width, 0);
-    ctx2.lineTo((1-graph_ratio)*graph.width,graph.height);
+    ctx2.moveTo(offset_X, offset_Y);
+    ctx2.lineTo(offset_X,graph.height - offset_Y);
 
-    ctx2.moveTo(0, (graph_ratio)*graph.height);
-    ctx2.lineTo(graph.width,graph_ratio*graph.height);
+    ctx2.moveTo(offset_X, - offset_Y + graph.height);
+    ctx2.lineTo(graph.width - offset_X,-offset_Y + graph.height);
 
+    ctx2.moveTo(offset_X, offset_Y);
+    ctx2.lineTo(graph.width - offset_X,offset_Y);
+
+    ctx2.moveTo(graph.width - offset_X, offset_Y);
+    ctx2.lineTo(graph.width - offset_X,graph.height - offset_Y);
+
+    // draws text for canvas 2
     ctx2.font = '15px Arial';
-    ctx2.fillText("V/ V\u2080", .25*graph.width*(1-graph_ratio), .5*graph.height*(1-graph_ratio));
-    ctx2.fillText("t\u2081", .5*graph.width*(1+graph_ratio), graph.height*(graph_ratio+1)*.5);
+    ctx2.fillText("time", .5*graph.width - textWidth("time", ctx)/2, graph.height - offset_Y/2 + textHeight("time",ctx)/2);
+    ctx2.fillText("V/ V\u2080", .5*offset_X - textWidth("V/ V\u2080", ctx)/2, .5*graph.height);
+
+    ctx2.font = '12px Arial';
+    ctx2.fillText("0", offset_X - 1.5*textWidth("0",ctx), graph.height - offset_Y + textHeight("0",ctx))
+    ctx2.fillText("1", offset_X - 1.5*textWidth("1",ctx), offset_Y + textHeight("1",ctx)/2)
+    ctx2.fillText("t\u2081", graph.width - offset_X - textWidth("t\u2081", ctx)/2, graph.height - offset_Y + 1.5*textHeight("t\u2081",ctx));
     ctx2.stroke();
 
-
+    //draw ideal wave
     for(let i=0;i<numberInput.value-1;i++){
         if(points[i][0]!=null && points[i][1]!=null&& points[i+1][0]!=null && points[i+1][1] !=null){
             ctx.beginPath()
             ctx.strokeStyle = "#0000ff"
             ctx.lineWidth = 5;    
-            ctx.moveTo(points[i][0] * bounds[0] + offset_X, graph.height - points[i][1] * bounds[1] + offset_Y);
-            ctx.lineTo(points[i+1][0] * bounds[0] + offset_X, graph.height - points[i+1][1] * bounds[1] + offset_Y);
+            ctx.moveTo(points[i][0] * bounds[0] + offset_X, graph.height - offset_Y -points[i][1] * bounds[1]);
+            ctx.lineTo(points[i+1][0] * bounds[0] + offset_X,graph.height - offset_Y -points[i+1][1] * bounds[1]);
             ctx.stroke();
         }
     }
-
+    //draw actual wave
+    let yVal2
     for(let i=0;i<numberInput.value-1;i++){
         for(let j = points[i][0]; j< points [i+1][0]; j++){
             let yVal = (points[i+1][1]-points[i][1])/(points[i+1][0]-points[i][0])*(j - points[i][0])+points[i][1];
 
+            if(i<numberInput.value -2){
+                yVal2 = yVal2
+            }
+
+
             ctx2.beginPath()
             ctx2.strokeStyle = "#0000ff"
             ctx2.lineWidth = 5;    
-            ctx2.moveTo(graph_ratio*graph.width*j/pulseInput.value + (1-graph_ratio)*graph.width, (1-yVal)*graph_ratio*graph.height);
-            ctx2.lineTo(graph_ratio*graph.width*(j+1)/pulseInput.value + (1-graph_ratio)*graph.width, (1-yVal)*graph_ratio*graph.height);
+            ctx2.moveTo(graph_ratio*graph.width*j/pulseInput.value + offset_X, (1-yVal)*graph_ratio*graph.height + offset_Y);
+            ctx2.lineTo(graph_ratio*graph.width*(j+1)/pulseInput.value + offset_X, (1-yVal)*graph_ratio*graph.height + offset_Y);
+
+            console.log(yVal2)
+            if(j>0){
+                
+                ctx2.moveTo(graph_ratio*graph.width*(j)/pulseInput.value + offset_X, (1-yVal)*graph_ratio*graph.height + offset_Y);
+                ctx2.lineTo(graph_ratio*graph.width*(j)/pulseInput.value + offset_X, (1-yVal2)*graph_ratio*graph.height + offset_Y);
+            }
             ctx2.stroke();
+            yVal2 = yVal
 
         }
     }
@@ -362,7 +417,6 @@ ${whileLoops}
 
 
 `
-console.log(code)
 return code
 
 
